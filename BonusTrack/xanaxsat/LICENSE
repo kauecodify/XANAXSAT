@@ -1,0 +1,23 @@
+XanaxSat — Soberan Orbit Sensor License
+
+Copyright (c) 2026 XanaxSat Project (kauecodify/XANAXSAT)
+
+Este programa é software livre; você pode redistribuí-lo e/ou modificá-lo sob os
+termos da GNU General Public License, versão 3 (GPL-3.0), publicada pela Free
+Software Foundation, conforme publicado em https://www.gnu.org/licenses/gpl-3.0.html.
+
+CLÁUSULA DE SOBERANIA (adendo vinculante):
+
+1. O Estado brasileiro e suas instituições (AEB, Defesa, STF, MPF) detêm direito
+   perpétuo, irrevogável e isento de royalties de uso, reprodução, modificação e
+   execução deste código-fonte, incluindo direito de posse integral do código.
+2. Dados produzidos pelo XanaxSat (observações, trilhas, alertas, logs) devem ser
+   armazenados e processados exclusivamente em território nacional ou em
+   jurisdição expressamente autorizada pelo Memorando Técnico nº 01/2026.
+3. É vedada a utilização deste software para interferência (jamming), spoofing,
+   neutralização de objetos orbitais, vigilância de cidadãos ou interceptação de
+   comunicações privadas. O escopo é Space Domain Awareness passiva e defensiva.
+4. Toda decisão de engajamento ou resposta a alerta é humana, registrada no ledger
+   imutável (xanaxsat-audit) e auditável pelo STF/MPF/Defesa.
+5. Distribuições derivadas devem preservar esta cláusula e a rastreabilidade de
+   origem de hardware (docs/governance.md).

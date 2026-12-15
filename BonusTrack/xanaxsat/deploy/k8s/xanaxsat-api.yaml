@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xanaxsat-api
+  namespace: xanaxsat
+  labels:
+    app: xanaxsat-api
+    app.kubernetes.io/part-of: xanaxsat
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: xanaxsat-api
+  template:
+    metadata:
+      labels:
+        app: xanaxsat-api
+    spec:
+      containers:
+        - name: xanaxsat-api
+          image: ghcr.io/kauecodify/xanaxsat-api:0.1.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: xanaxsat-config
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: xanaxsat-api
+  namespace: xanaxsat
+spec:
+  selector:
+    app: xanaxsat-api
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: xanaxsat-api
+  namespace: xanaxsat
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: xanaxsat-api
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: xanaxsat-api
+  namespace: xanaxsat
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: xanaxsat-api

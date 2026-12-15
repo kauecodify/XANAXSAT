@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xanaxsat-catalog
+  namespace: xanaxsat
+  labels:
+    app: xanaxsat-catalog
+    app.kubernetes.io/part-of: xanaxsat
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: xanaxsat-catalog
+  template:
+    metadata:
+      labels:
+        app: xanaxsat-catalog
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: xanaxsat-catalog
+          image: ghcr.io/kauecodify/xanaxsat-catalog:0.1.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: xanaxsat-config
+            - secretRef:
+                name: xanaxsat-secrets
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: xanaxsat-catalog
+  namespace: xanaxsat
+spec:
+  selector:
+    app: xanaxsat-catalog
+  ports:
+    - port: 80
+      targetPort: 8080

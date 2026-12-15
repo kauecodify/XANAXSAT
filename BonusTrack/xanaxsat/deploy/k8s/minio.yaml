@@ -1,0 +1,42 @@
+# MinIO para snapshots do ledger e dados brutos (em produção usar o Ceph do BRLIA).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: xanaxsat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      containers:
+        - name: minio
+          image: minio/minio:latest
+          args: ["server", "/data", "--console-address", ":9001"]
+          env:
+            - name: MINIO_ROOT_USER
+              value: xanaxsat
+            - name: MINIO_ROOT_PASSWORD
+              value: xanaxsat-minio
+          ports:
+            - containerPort: 9000
+            - containerPort: 9001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  namespace: xanaxsat
+spec:
+  selector:
+    app: minio
+  ports:
+    - name: api
+      port: 9000
+    - name: console
+      port: 9001

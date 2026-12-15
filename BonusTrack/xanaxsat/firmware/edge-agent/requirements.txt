@@ -1,0 +1,10 @@
+# XanaxSat edge agent — runtime dependencies (only needed outside sim mode)
+# NATS publisher (optional; DTN cache fallback works without it)
+nats-py>=2.6.0
+
+# Real SDR drivers (only when XANAXSAT_SIM=0)
+# pyuhd>=2.9.0          # Ettus USRP X410
+# pySoapySDR>=0.18      # LimeSDR / BladeRF via SoapySDR
+
+# HSM/TPM PQC signing (production)
+# python-optiga>=1.0    # Infineon OPTIGA TPM 2.0
