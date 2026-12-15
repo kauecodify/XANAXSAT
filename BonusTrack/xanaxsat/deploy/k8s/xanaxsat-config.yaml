@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: xanaxsat-config
+  namespace: xanaxsat
+data:
+  XANAXSAT_NATS_URL: "nats://nats:4222"
+  XANAXSAT_PG_DSN: "postgresql://xanaxsat:xanaxsat@postgres:5432/xanaxsat"
+  XANAXSAT_REDIS_URL: "redis://redis:6379/0"
+  XANAXSAT_MINIO_ENDPOINT: "minio:9000"
+  XANAXSAT_CORS: "https://portal.biomapsatweb.br,http://localhost:5173"
+  XANAXSAT_SIM: "1"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: xanaxsat-secrets
+  namespace: xanaxsat
+type: Opaque
+stringData:
+  PG_PASSWORD: "change-me-on-deploy"
+  MINIO_ACCESS_KEY: "change-me-on-deploy"
+  MINIO_SECRET_KEY: "change-me-on-deploy"
+  PKI_SIGNING_KEY: "change-me-on-deploy"

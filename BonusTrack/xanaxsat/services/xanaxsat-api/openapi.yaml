@@ -1,0 +1,191 @@
+openapi: 3.0.3
+info:
+  title: XanaxSat API
+  version: 0.1.0
+  description: |
+    API do XanaxSat para o portal BioMapSatWeb: catálogo orbital, trilhas,
+    posições, alertas e auditoria (provas merkle para STF/MPF).
+    Autenticação: mTLS + OIDC (PKI soberana do BioMapSatWeb).
+servers:
+  - url: http://localhost:8080
+    description: Desenvolvimento local
+  - url: https://api.xanaxsat.brlia.br
+    description: BRLIA-Sovereign-Cloud
+tags:
+  - name: health
+  - name: catalog
+  - name: tracks
+  - name: alerts
+  - name: audit
+paths:
+  /healthz:
+    get:
+      tags: [health]
+      summary: Liveness
+      responses:
+        "200": { description: OK }
+  /v1/catalog/objects:
+    get:
+      tags: [catalog]
+      summary: Lista/pagina objetos do catálogo
+      parameters:
+        - { name: orbit_type, in: query, schema: { type: string, enum: [LEO, MEO, GEO, HEO] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, inactive, unknown, debris, uncatalogued] } }
+        - { name: limit, in: query, schema: { type: integer, default: 100, maximum: 1000 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0 } }
+      responses:
+        "200":
+          description: Lista de objetos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  objects:
+                    type: array
+                    items: { $ref: "#/components/schemas/SpaceObject" }
+    post:
+      tags: [catalog]
+      summary: Cria objeto (analista)
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ObjectIn" }
+      responses:
+        "200":
+          description: Objeto criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpaceObject" }
+  /v1/catalog/objects/{object_id}:
+    get:
+      tags: [catalog]
+      summary: Detalhe de objeto
+      parameters:
+        - { name: object_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Objeto }
+        "404": { description: Não encontrado }
+  /v1/tracks:
+    get:
+      tags: [tracks]
+      summary: Trilhas ativas
+      responses:
+        "200":
+          description: Trilhas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tracks:
+                    type: array
+                    items: { $ref: "#/components/schemas/Track" }
+  /v1/alerts:
+    get:
+      tags: [alerts]
+      summary: Alertas (filtros kind/severity)
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [conjunction, suspicious_approach, new_object, unannounced_maneuver, anomalous_emission] } }
+        - { name: severity, in: query, schema: { type: string, enum: [info, warning, critical] } }
+      responses:
+        "200":
+          description: Alertas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alerts:
+                    type: array
+                    items: { $ref: "#/components/schemas/Alert" }
+  /v1/alerts/{alert_id}/ack:
+    post:
+      tags: [alerts]
+      summary: Acknowledgment com registro em auditoria
+      parameters:
+        - { name: alert_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profile: { type: string, default: operator }
+                note: { type: string }
+      responses:
+        "200": { description: Confirmado }
+        "403": { description: Perfil sem permissão }
+  /v1/audit/roots:
+    get:
+      tags: [audit]
+      summary: Raízes merkle assinadas (auditor STF/MPF)
+      responses:
+        "200": { description: Raízes }
+        "403": { description: Perfil sem permissão }
+  /v1/audit/proof/{entry_id}:
+    get:
+      tags: [audit]
+      summary: Prova de inclusão merkle
+      parameters:
+        - { name: entry_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Prova + raiz + validade }
+        "404": { description: Entrada não encontrada }
+components:
+  schemas:
+    SpaceObject:
+      type: object
+      properties:
+        object_id: { type: string, example: NORAD-44874 }
+        name: { type: string, example: CBERS-4A }
+        status: { type: string, example: active }
+        orbit_type: { type: string, example: LEO }
+        country: { type: string, example: BR }
+        source: { type: string, example: public_tle }
+        elements:
+          type: object
+          properties:
+            inclination_deg: { type: number }
+            raan_deg: { type: number }
+            eccentricity: { type: number }
+            argp_deg: { type: number }
+            mean_anomaly_deg: { type: number }
+            mean_motion_rev_day: { type: number }
+            epoch: { type: number }
+    ObjectIn:
+      type: object
+      required: [name, inclination_deg, mean_motion_rev_day]
+      properties:
+        name: { type: string }
+        inclination_deg: { type: number }
+        raan_deg: { type: number }
+        eccentricity: { type: number }
+        argp_deg: { type: number }
+        mean_anomaly_deg: { type: number }
+        mean_motion_rev_day: { type: number }
+        epoch: { type: number }
+    Track:
+      type: object
+      properties:
+        track_id: { type: string, example: trk-000123 }
+        object_id: { type: string, nullable: true }
+        angle_deg: { type: number }
+        range_km: { type: number, nullable: true }
+        confidence: { type: number }
+        sources: { type: array, items: { type: string } }
+        n_obs: { type: integer }
+    Alert:
+      type: object
+      properties:
+        alert_id: { type: string }
+        kind: { type: string }
+        severity: { type: string }
+        object_id: { type: string, nullable: true }
+        secondary_object_id: { type: string, nullable: true }
+        tca: { type: number, nullable: true }
+        miss_distance_km: { type: number, nullable: true }
+        probability: { type: number, nullable: true }
+        description: { type: string }
+        created_at: { type: number }
